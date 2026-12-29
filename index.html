@@ -2,13 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pharma Rush</title>
 <style>
-body{margin:0 auto;max-width:440px;padding:24px 16px;background:#0e1715;color:#e8f1ee;font:17px/1.45 system-ui,sans-serif}
-a{display:block;margin:12px 0;padding:16px;border-radius:12px;background:#17231f;border:2px solid #2a3a35;color:inherit;text-decoration:none}
-b{color:#3cc4a6}
-</style></head><body>
-<h1>Pharma Rush 💊</h1><p>Name the drug class before time runs out. Pick a version:</p>
-<a href="ver4.html"><b>ver4</b><br>Game + drug search + patient cases</a>
-<a href="ver3.html"><b>ver3</b><br>119 drugs, explanations, English / العربية / Türkçe</a>
-<a href="ver2.html"><b>ver2</b><br>119 drugs with explanations, English</a>
-<a href="ver1.html"><b>ver1</b><br>The original 32 drugs</a>
-</body></html>
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#14463a 0,#081512 70%) fixed;color:#effaf6;font:17px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:36px 16px}
+.logo{width:88px;height:88px;margin:0 auto 14px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,#3fe0b4,#22b8cf);box-shadow:0 14px 32px #0007}
+h1{margin:0;text-align:center;font-size:36px;letter-spacing:-.5px}
+header p{text-align:center;color:#9fbab2;margin:6px 0 26px}
+a{display:flex;gap:14px;align-items:center;margin:12px 0;padding:16px;border-radius:20px;background:linear-gradient(160deg,#17312b,#0f201c);border:1px solid #24443b;color:inherit;text-decoration:none;box-shadow:0 8px 20px #0005}
+a:active{transform:scale(.98)}
+i{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:24px;background:#1f3f36}
+span{flex:1}small{display:block;color:#9fbab2}
+.best{border:2px solid #3fe0b4}.best b:after{content:"NEW";margin-inline-start:8px;padding:2px 8px;border-radius:99px;background:#3fe0b4;color:#04211a;font-size:11px}
+</style></head><body><main>
+<header><div class="logo">💊</div><h1>Pharma Rush</h1><p>Name the drug class before time runs out</p></header>
+<a class="best" href="ver4.html"><i>🩺</i><span><b>ver4 · Full</b><small>Quiz, drug search, patient cases</small></span>›</a>
+<a href="ver3.html"><i>🌍</i><span><b>ver3 · Languages</b><small>English · العربية · Türkçe</small></span>›</a>
+<a href="ver2.html"><i>📚</i><span><b>ver2 · Learn</b><small>119 drugs with explanations</small></span>›</a>
+<a href="ver1.html"><i>⚡</i><span><b>ver1 · Classic</b><small>The original 32 drugs</small></span>›</a>
+</main></body></html>
