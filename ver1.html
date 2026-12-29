@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharma Rush ver1</title>
+<meta name="claude:search" content="A fast pharmacology quiz game. Match each drug to its class before the timer runs out, with three lives, streak bonuses and a short fact after every answer. Arcade-style drug class trivia for study.">
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#14231f;--mute:#5d6f6a;--acc:#0b7a65;--ok:#14804a;--no:#c0362c;--line:#d5e0dd}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1715;--card:#17231f;--ink:#e8f1ee;--mute:#9db0aa;--acc:#3cc4a6;--ok:#48c97f;--no:#ff7b6e;--line:#2a3a35}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:440px;margin:auto;padding:20px 16px}h1{margin:0 0 4px;font-size:30px}
+.m{color:var(--mute)}.hud{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;margin-bottom:12px}
+.drug{font-size:30px;font-weight:700;overflow-wrap:anywhere}
+button{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+button.ok{border-color:var(--ok);background:var(--ok);color:var(--bg)}button.no{border-color:var(--no);background:var(--no);color:var(--bg)}
+</style>
+<main id="app"><h1>Pharma Rush 💊</h1><p class="m">Name the drug class before time runs out.</p></main>
+<script>
+const D=[
+["Amlodipine","Calcium channel blocker","Ankle swelling is a classic side effect."],
+["Lisinopril","ACE inhibitor","Can cause dry cough; avoid in pregnancy."],
+["Losartan","Angiotensin II receptor blocker","Far less cough than ACE inhibitors."],
+["Bisoprolol","Beta blocker","Cardioselective for β1."],
+["Furosemide","Loop diuretic","Watch for low potassium."],
+["Spironolactone","Potassium-sparing diuretic","Can cause hyperkalaemia and gynaecomastia."],
+["Hydrochlorothiazide","Thiazide diuretic","Can raise uric acid and glucose."],
+["Atorvastatin","Statin","Report unexplained muscle pain."],
+["Metformin","Biguanide","GI upset is common; taking with food helps."],
+["Gliclazide","Sulfonylurea","Main risk: hypoglycaemia."],
+["Empagliflozin","SGLT2 inhibitor","Raises risk of genital infections."],
+["Sitagliptin","DPP-4 inhibitor","Weight neutral; dose adjusted in kidney disease."],
+["Omeprazole","Proton pump inhibitor","Usually taken before a meal."],
+["Famotidine","H2 receptor antagonist","Dose reduced in kidney impairment."],
+["Ondansetron","5-HT3 antagonist","Antiemetic; can prolong the QT interval."],
+["Salbutamol","Short-acting β2 agonist","Tremor and fast heart rate can occur."],
+["Montelukast","Leukotriene receptor antagonist","Watch for mood or sleep changes."],
+["Amoxicillin","Penicillin","Always ask about penicillin allergy."],
+["Cefalexin","Cephalosporin","A first-generation agent."],
+["Azithromycin","Macrolide","Long half-life allows short courses."],
+["Ciprofloxacin","Fluoroquinolone","Risk of tendon injury."],
+["Doxycycline","Tetracycline","Take upright with water; causes photosensitivity."],
+["Gentamicin","Aminoglycoside","Nephrotoxic and ototoxic."],
+["Sertraline","SSRI","Benefit takes weeks to appear."],
+["Amitriptyline","Tricyclic antidepressant","Strong anticholinergic effects."],
+["Diazepam","Benzodiazepine","Risk of dependence and sedation."],
+["Warfarin","Vitamin K antagonist","Monitored with INR."],
+["Apixaban","Factor Xa inhibitor","No routine INR monitoring."],
+["Clopidogrel","P2Y12 inhibitor","Prodrug activated mainly by CYP2C19."],
+["Ibuprofen","NSAID","Caution with ulcers and kidney disease."],
+["Cetirizine","Antihistamine (H1)","Less sedating than first-generation agents."],
+["Prednisolone","Corticosteroid","Don't stop long courses suddenly."]];
+const $=s=>document.querySelector(s),app=$("#app");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let best=0;try{best=+localStorage.getItem("pr-best")||0}catch(e){}
+let s=null,tick;
+window.claude?.hot?.snapshot(()=>s);
+function home(){s=null;app.innerHTML=`<h1>Pharma Rush 💊</h1><p class="m">Name the drug class before time runs out. 3 lives, streaks score more.</p><div class="card">Best score<div class="drug">${best}</div></div><button class="go">Start</button>`;$(".go").onclick=()=>{s={score:0,lives:3,streak:0,deck:mix(D.keys()),i:0,missed:[]};ask()}}
+function ask(){clearInterval(tick);
+if(!s.lives||s.i>=D.length)return end();
+const d=D[s.deck[s.i]],opts=mix([d[1],...mix(D.map(x=>x[1]).filter(c=>c!==d[1])).slice(0,3)]);
+app.innerHTML=`<div class="hud"><span>${"❤️".repeat(s.lives)}</span><span>🔥 ${s.streak}</span><span>${s.score} pts</span></div><div class="bar"><i></i></div><div class="card"><div class="m">${s.i+1} / ${D.length}</div><div class="drug">${d[0]}</div></div><div id="o"></div><div id="f"></div>`;
+const t0=Date.now(),T=10000;let done=false;
+const answer=(b,pick)=>{if(done)return;done=true;clearInterval(tick);const right=pick===d[1];
+[...$("#o").children].forEach(x=>{x.disabled=true;if(x.textContent===d[1])x.className="ok"});
+if(right){s.streak++;s.score+=10+Math.min(s.streak-1,5)*2}else{s.lives--;s.streak=0;s.missed.push(s.deck[s.i]);if(b)b.className="no"}
+s.i++;$("#f").innerHTML=`<p><b>${right?"Correct":pick?"Wrong":"Time's up"}.</b> ${d[2]}</p><button class="go">Next</button>`;$("#f .go").onclick=ask;$("#f .go").scrollIntoView({block:"nearest"})};
+opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o);$("#o").append(b)});
+tick=setInterval(()=>{const left=1-(Date.now()-t0)/T;$(".bar i").style.width=Math.max(0,left*100)+"%";if(left<=0)answer()},100)}
+function end(){const nb=s.score>best;if(nb){best=s.score;try{localStorage.setItem("pr-best",best)}catch(e){}}
+app.innerHTML=`<h1>${s.lives?"Deck cleared!":"Game over"}</h1><div class="card">${nb?"New best!":"Score"}<div class="drug">${s.score}</div></div>${s.missed.length?"<h3>Review these</h3>"+s.missed.map(k=>`<p><b>${D[k][0]}</b>: ${D[k][1]}</p>`).join(""):""}<button class="go">Play again</button>`;$(".go").onclick=home}
+const start=d=>{if(d&&d.deck){s=d;ask()}else home()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script></body></html>
