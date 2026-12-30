@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pharma Rush ver1</title>
-<meta name="claude:search" content="A fast pharmacology quiz game. Match each drug to its class before the timer runs out, with three lives, streak bonuses and a short fact after every answer. Arcade-style drug class trivia for study.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharma Rush Tutorial</title>
 <style>
 :root{--bg:#f2f6f5;--card:#fff;--ink:#14231f;--mute:#5d6f6a;--acc:#0b7a65;--ok:#14804a;--no:#c0362c;--line:#d5e0dd}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1715;--card:#17231f;--ink:#e8f1ee;--mute:#9db0aa;--acc:#3cc4a6;--ok:#48c97f;--no:#ff7b6e;--line:#2a3a35}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><style id="theme">
+</style>
+<style id="theme">
 :root{--bg:#081512;--card:#122420;--ink:#effaf6;--mute:#9fbab2;--acc:#3fe0b4;--ok:#3ecf86;--no:#ff7b72;--line:#24443b;color-scheme:dark}
 body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#14463a 0,var(--bg) 70%) fixed;color:var(--ink);-webkit-tap-highlight-color:transparent}
 main{padding-bottom:40px}
@@ -24,8 +23,7 @@ button:disabled{opacity:1;color:var(--ink)}
 button.ok:disabled,button.no:disabled{color:#06120f}
 button.go{background:linear-gradient(135deg,#3fe0b4,#22b8cf);border:0;color:#04211a}
 .langs button{padding:10px 4px;font-size:15px}
-</style>
-</head><body>
+</style></head><body>
 <style>
 main{max-width:440px;margin:auto;padding:20px 16px}h1{margin:0 0 4px;font-size:30px}
 .m{color:var(--mute)}.hud{display:flex;justify-content:space-between;font-weight:600}
@@ -36,7 +34,8 @@ button{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;bor
 button.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
 button.ok{border-color:var(--ok);background:var(--ok);color:var(--bg)}button.no{border-color:var(--no);background:var(--no);color:var(--bg)}
 </style>
-<main id="app"><h1>Pharma Rush 💊</h1><p class="m">Name the drug class before time runs out.</p></main>
+<style>table{width:100%;border-collapse:collapse;text-align:start}td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--acc);font-weight:700;white-space:nowrap}.card ol{text-align:start;padding-inline-start:20px}a{color:var(--acc);display:block;text-align:center;margin:14px}</style>
+<main id="app"></main>
 <script>
 const D=[
 ["Amlodipine","Calcium channel blocker","Ankle swelling is a classic side effect."],
@@ -71,25 +70,18 @@ const D=[
 ["Ibuprofen","NSAID","Caution with ulcers and kidney disease."],
 ["Cetirizine","Antihistamine (H1)","Less sedating than first-generation agents."],
 ["Prednisolone","Corticosteroid","Don't stop long courses suddenly."]];
+const TIP={"Calcium channel blocker":"Many end in -dipine","ACE inhibitor":"Ends in -pril","Angiotensin II receptor blocker":"Ends in -sartan","Beta blocker":"Ends in -olol","Loop diuretic":"Think loop of Henle; often -semide","Potassium-sparing diuretic":"Keeps potassium, unlike loops and thiazides","Thiazide diuretic":"Look for -thiazide","Statin":"Ends in -statin","Biguanide":"The usual first tablet for type 2 diabetes","Sulfonylurea":"Many start with gli-","SGLT2 inhibitor":"Ends in -gliflozin","DPP-4 inhibitor":"Ends in -gliptin","Proton pump inhibitor":"Ends in -prazole","H2 receptor antagonist":"Ends in -tidine","5-HT3 antagonist":"Ends in -setron","Short-acting β2 agonist":"The blue reliever inhaler","Leukotriene receptor antagonist":"Ends in -lukast","Penicillin":"Often -cillin","Cephalosporin":"Starts with cef- or ceph-","Macrolide":"Often -thromycin","Fluoroquinolone":"Ends in -floxacin","Tetracycline":"Ends in -cycline","Aminoglycoside":"Often -micin or -mycin, given by injection","SSRI":"A common first-line antidepressant","Tricyclic antidepressant":"Often -triptyline","Benzodiazepine":"Often -azepam","Vitamin K antagonist":"Needs INR checks","Factor Xa inhibitor":"The name contains xa","P2Y12 inhibitor":"Often -grel","NSAID":"Ibuprofen is often -profen","Antihistamine (H1)":"Used for allergy","Corticosteroid":"Often -sone or -solone"};
+const ENDS=[["-pril","ACE inhibitor","Lisinopril"],["-sartan","Angiotensin II receptor blocker","Losartan"],["-olol","Beta blocker","Bisoprolol"],["-dipine","Calcium channel blocker","Amlodipine"],["-statin","Statin","Atorvastatin"],["-gliflozin","SGLT2 inhibitor","Empagliflozin"],["-gliptin","DPP-4 inhibitor","Sitagliptin"],["-prazole","Proton pump inhibitor","Omeprazole"],["-tidine","H2 blocker","Famotidine"],["-setron","5-HT3 antagonist","Ondansetron"],["-floxacin","Fluoroquinolone","Ciprofloxacin"],["-cycline","Tetracycline","Doxycycline"],["-thromycin","Macrolide","Azithromycin"],["cef-","Cephalosporin","Cefalexin"],["-azepam","Benzodiazepine","Diazepam"]];
 const $=s=>document.querySelector(s),app=$("#app");
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let best=0;try{best=+localStorage.getItem("pr-best")||0}catch(e){}
-let s=null,tick;
-window.claude?.hot?.snapshot(()=>s);
-function home(){s=null;app.innerHTML=`<h1>Pharma Rush 💊</h1><p class="m">Name the drug class before time runs out. 3 lives, streaks score more.</p><div class="card">Best score<div class="drug">${best}</div></div><button class="go">Start</button>`;$(".go").onclick=()=>{s={score:0,lives:3,streak:0,deck:mix(D.keys()),i:0,missed:[]};ask()}}
-function ask(){clearInterval(tick);
-if(!s.lives||s.i>=D.length)return end();
-const d=D[s.deck[s.i]],opts=mix([d[1],...mix(D.map(x=>x[1]).filter(c=>c!==d[1])).slice(0,3)]);
-app.innerHTML=`<div class="hud"><span>${"❤️".repeat(s.lives)}</span><span>🔥 ${s.streak}</span><span>${s.score} pts</span></div><div class="bar"><i></i></div><div class="card"><div class="m">${s.i+1} / ${D.length}</div><div class="drug">${d[0]}</div></div><div id="o"></div><div id="f"></div>`;
-const t0=Date.now(),T=10000;let done=false;
-const answer=(b,pick)=>{if(done)return;done=true;clearInterval(tick);const right=pick===d[1];
-[...$("#o").children].forEach(x=>{x.disabled=true;if(x.textContent===d[1])x.className="ok"});
-if(right){s.streak++;s.score+=10+Math.min(s.streak-1,5)*2}else{s.lives--;s.streak=0;s.missed.push(s.deck[s.i]);if(b)b.className="no"}
-s.i++;$("#f").innerHTML=`<p><b>${right?"Correct":pick?"Wrong":"Time's up"}.</b> ${d[2]}</p><button class="go">Next</button>`;$("#f .go").onclick=ask;$("#f .go").scrollIntoView({block:"nearest"})};
-opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o);$("#o").append(b)});
-tick=setInterval(()=>{const left=1-(Date.now()-t0)/T;$(".bar i").style.width=Math.max(0,left*100)+"%";if(left<=0)answer()},100)}
-function end(){const nb=s.score>best;if(nb){best=s.score;try{localStorage.setItem("pr-best",best)}catch(e){}}
-app.innerHTML=`<h1>${s.lives?"Deck cleared!":"Game over"}</h1><div class="card">${nb?"New best!":"Score"}<div class="drug">${s.score}</div></div>${s.missed.length?"<h3>Review these</h3>"+s.missed.map(k=>`<p><b>${D[k][0]}</b>: ${D[k][1]}</p>`).join(""):""}<button class="go">Play again</button>`;$(".go").onclick=home}
-const start=d=>{if(d&&d.deck){s=d;ask()}else home()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+const go=(html,next,label)=>{app.innerHTML=html+`<button class="go">${label||"Next"}</button><a href="index.html">Home</a>`;$("button.go").onclick=next;scrollTo(0,0)};
+function intro(){go(`<h1>Tutorial 🎓</h1><p class="m">Three short steps, then you are ready.</p><div class="card ex"><b>1. How to play</b><ol><li>You see a drug name.</li><li>Tap its class before the 10 seconds end.</li><li>You have 3 lives ❤️❤️❤️.</li><li>Correct answers in a row 🔥 score more.</li><li>Read the explanation, then tap Next.</li></ol></div>`,ends)}
+function ends(){go(`<h1>Name clues</h1><p class="m">2. The ending of a name often tells you the class. Check the exceptions as you learn.</p><div class="card ex"><table>${ENDS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}<br><span class="m">${e[2]}</span></td></tr>`).join("")}</table></div>`,()=>ask(mix(D).slice(0,10),0,0),"Start practice")}
+function ask(deck,i,score){if(i>=deck.length)return go(`<h1>Well done!</h1><div class="card">You got<div class="drug">${score} / ${deck.length}</div>${score>=7?"You are ready for the full game.":"Practise once more, then try the full game."}</div><button id="again">Practise again</button>`,()=>location.href="ver4.html","Play the full game"),$("#again").onclick=intro;
+const d=deck[i],opts=mix([d[1],...mix([...new Set(D.map(x=>x[1]))].filter(c=>c!==d[1])).slice(0,2)]);
+app.innerHTML=`<p class="m">3. Practice ${i+1} / ${deck.length} · no timer, no lives</p><div class="card"><div class="drug">${d[0]}</div></div><div id="o"></div><button id="hint">💡 Hint</button><div id="f"></div><a href="index.html">Home</a>`;
+$("#hint").onclick=()=>{$("#hint").textContent="💡 "+(TIP[d[1]]||"Think about what it treats")};
+opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{const right=o===d[1];[...$("#o").children].forEach(x=>{x.disabled=true;if(x.textContent===d[1])x.className="ok"});if(!right)b.className="no";$("#hint").remove();
+$("#f").innerHTML=`<div class="card ex"><b>${right?"Correct!":"Not quite."}</b><p>${d[0]} is a ${d[1].toLowerCase().replace(/^(ace|ssri|nsaid|dpp|sglt|h2|5-ht|p2y)/,m=>m.toUpperCase())}.</p><p><b>Remember:</b> ${d[2]}</p></div><button class="go">Next</button>`;$("#f .go").onclick=()=>ask(deck,i+1,score+(right?1:0))};$("#o").append(b)})}
+intro();
 </script></body></html>
