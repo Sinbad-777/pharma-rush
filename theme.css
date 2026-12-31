@@ -1,0 +1,9 @@
+/* Shared look: deep teal glow fading to black, thin lines, light type. */
+:root{--bg:#0b1110;--card:#101b1a;--ink:#eef6f4;--mute:#9ab3af;--acc:#8fe3d6;--line:#ffffff1f}
+html{background:#0b1110}
+body{min-height:100vh;background:radial-gradient(90% 45% at 0 0,#bff4ec55 0,transparent 60%),radial-gradient(130% 70% at 60% 0,#2f6f69 0,#17302e 42%,#0b1110 78%) !important;background-attachment:fixed !important}
+h1{font-weight:400 !important;letter-spacing:-1px !important}
+.card{background:linear-gradient(160deg,#ffffff12,#ffffff05) !important;border:1px solid var(--line) !important;border-radius:14px !important;box-shadow:0 12px 30px #0006 !important}
+button{border-radius:12px !important}
+button.go{background:#8fe3d6 !important;color:#06201d !important}
+.hud{background:#ffffff0d !important}

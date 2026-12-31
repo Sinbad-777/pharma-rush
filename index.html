@@ -2,43 +2,60 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pharma Rush</title>
 <style>
-body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#14463a 0,#081512 70%) fixed;color:#effaf6;font:17px/1.4 system-ui,sans-serif}
-main{max-width:440px;margin:auto;padding:8px 16px 100px}
+body{margin:0;color:#eef6f4;font:17px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:0 16px 100px}
 button{font:inherit;color:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:5;background:#081512e6;border-bottom:1px solid #24443b}
+.top{position:sticky;top:0;z-index:5;background:#0b1110b3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top div{max-width:440px;margin:auto;display:flex;align-items:center;gap:6px;padding:10px 16px}
-.top b{flex:1;white-space:nowrap}
-.pill{border:1px solid #24443b;background:#122420;border-radius:99px;padding:6px 10px;font-size:13px}
-.on{background:#3fe0b4;color:#04211a;border-color:#3fe0b4;font-weight:700}
-.logo{width:88px;height:88px;margin:22px auto 14px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,#3fe0b4,#22b8cf);box-shadow:0 14px 32px #0007;animation:f 3s ease-in-out infinite}
-@keyframes f{50%{transform:translateY(-6px)}}
-h1{margin:0;text-align:center;font-size:36px;letter-spacing:-.5px}
-.sub{text-align:center;color:#9fbab2;margin:6px 0 18px}
-.card,a.go{display:flex;gap:14px;align-items:center;margin:12px 0;padding:16px;border-radius:20px;background:linear-gradient(160deg,#17312b,#0f201c);border:1px solid #24443b;color:inherit;text-decoration:none;box-shadow:0 8px 20px #0005}
-a.go:active,button.card:active{transform:scale(.98)}
-i{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:24px;background:#1f3f36}
-span{flex:1}small{display:block;color:#9fbab2}
-.best{border:2px solid #3fe0b4!important}
-button.card{width:100%;flex-direction:column;gap:6px;text-align:center;border-style:dashed}
-#ans{font-size:20px;font-weight:700;color:#3fe0b4;min-height:28px}
-#pick{position:fixed;inset:0;z-index:10;background:#081512f5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
-#pick[hidden]{display:none}#pick button{max-width:320px;width:100%;margin:auto;padding:16px;font-size:18px;border-radius:16px}
+.top b{flex:1;font-weight:500;white-space:nowrap}
+.pill{border:1px solid var(--line);background:#ffffff0d;border-radius:99px !important;padding:6px 10px;font-size:13px}
+.on{background:#8fe3d6;color:#06201d;border-color:#8fe3d6;font-weight:700}
+h1{margin:26px 0 6px;font-size:46px;line-height:1.02}
+.sub{color:var(--mute);margin:0;font-size:15px;max-width:280px}
+.hero{display:block;width:100%;height:220px;margin:6px 0}
+.float{animation:f 4s ease-in-out infinite}
+@keyframes f{50%{transform:translateY(-8px)}}
+.card{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:16px;text-align:start}
+small{display:block;color:var(--mute);font-size:13px}
+#ans{font-size:20px;color:var(--acc);min-height:28px}
+#drug{font-size:26px}
+.score{display:flex;justify-content:space-between;align-items:center}
+.score b{font-size:34px;font-weight:300;color:var(--acc)}
+.menu{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0006}
+.menu a{display:flex;gap:14px;align-items:center;padding:16px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.menu a:first-child{border-top:0;background:linear-gradient(90deg,#8fe3d626,transparent)}
+.menu a:active{background:#ffffff14}
+.menu em{font-style:normal;font-size:12px;color:var(--mute);width:22px}
+.menu span{flex:1}.menu b{font-weight:500}
+.menu u{text-decoration:none;color:var(--acc)}
+#pick{position:fixed;inset:0;z-index:10;background:#0b1110f5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center}
+#pick[hidden]{display:none}#pick button{max-width:320px;width:100%;margin:auto;padding:16px;font-size:18px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="theme.css"></head><body>
 <div class="top"><div><b>💊 Pharma Rush</b><span style="flex:0;display:flex;gap:4px" id="langs"></span></div></div>
 <div id="pick" hidden><h2>🌍 Choose your language<br>اختر لغتك<br>Dilini seç</h2></div>
 <main>
-<div class="logo">💊</div><h1>Pharma Rush</h1><p class="sub" data-t="0"></p>
-<button class="card" id="flash" type="button"><small data-t="1"></small><bdi id="drug" style="font-size:24px;font-weight:700"></bdi><div id="ans"></div></button>
-<div class="card"><i>🏆</i><span><small data-t="2"></small><b id="best">0</b></span></div>
-<a class="go best" href="ver4.html"><i>🩺</i><span><b data-t="3"></b><small data-t="4"></small></span>›</a>
-<a class="go" href="tutorial.html"><i>🎓</i><span><b data-t="5"></b><small data-t="6"></small></span>›</a>
+<h1>Pharma<br>Rush</h1><p class="sub" data-t="0"></p>
+<svg class="hero" viewBox="0 0 400 220" aria-hidden="true">
+<g fill="none" stroke="#ffffff" stroke-opacity=".18"><circle cx="200" cy="110" r="104"/><circle cx="200" cy="110" r="78"/><circle cx="200" cy="110" r="52"/><path d="M20 110H380M200 0V220"/></g>
+<g fill="#fff"><circle cx="96" cy="110" r="2.5"/><circle cx="304" cy="110" r="2.5"/><circle cx="200" cy="6" r="2.5"/><circle cx="200" cy="214" r="2.5"/></g>
+<defs><linearGradient id="cp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9fffa"/><stop offset=".45" stop-color="#3fb5a6"/><stop offset="1" stop-color="#0c3b37"/></linearGradient></defs>
+<g class="float"><g transform="rotate(28 200 110)"><rect x="170" y="42" width="60" height="136" rx="30" fill="url(#cp)" stroke="#d9fffa" stroke-opacity=".6"/><path d="M170 110H230" stroke="#eafffb" stroke-opacity=".7" stroke-width="2"/><rect x="180" y="54" width="9" height="62" rx="4.5" fill="#fff" opacity=".45"/><g fill="#eafffb" opacity=".35"><circle cx="209" cy="132" r="9"/><circle cx="192" cy="152" r="6"/><circle cx="214" cy="155" r="3.5"/></g></g></g></svg>
+<nav class="menu">
+<a href="ver4.html"><em>01</em><span><b data-t="3"></b><small data-t="4"></small></span><u>›</u></a>
+<a href="ver4.html#cards"><em>02</em><span><b data-t="10"></b><small data-t="11"></small></span><u>›</u></a>
+<a href="ver4.html#vitamins"><em>03</em><span><b data-t="12"></b><small data-t="13"></small></span><u>›</u></a>
+<a href="ver4.html#cases"><em>04</em><span><b data-t="14"></b><small data-t="15"></small></span><u>›</u></a>
+<a href="tutorial.html"><em>05</em><span><b data-t="5"></b><small data-t="6"></small></span><u>›</u></a>
+</nav>
+<button class="card" id="flash" type="button"><small data-t="1"></small><bdi id="drug"></bdi><div id="ans"></div></button>
+<div class="card score"><small data-t="2"></small><b id="best">0</b></div>
 </main>
 <script>
 const T={
-en:["Name the drug class before time runs out","Antidote challenge: tap to reveal","Your best score","Play the game","Quiz, flashcards, vitamins, patient cases","Tutorial","Start here: how to play and practise","Ask Aether","AI study helper","Tap again for the next drug"],
-ar:["سمِّ صنف الدواء قبل انتهاء الوقت","تحدي الترياق: اضغط للكشف","أفضل نتيجة لك","ابدأ اللعب","اختبار، بطاقات تعليمية، فيتامينات، حالات مرضى","الشرح التعليمي","ابدأ هنا: طريقة اللعب والتدريب (بالإنجليزية)","اسأل Aether","مساعد دراسة بالذكاء الاصطناعي","اضغط مرة أخرى للدواء التالي"],
-tr:["Süre dolmadan ilaç sınıfını bil","Antidot sorusu: görmek için dokun","En iyi puanın","Oyuna başla","Test, bilgi kartları, vitaminler, hasta vakaları","Eğitim","Buradan başla: nasıl oynanır ve alıştırma (İngilizce)","Aether'e sor","Yapay zekâ çalışma yardımcısı","Sıradaki ilaç için tekrar dokun"]};
+en:["Name the drug class before time runs out","Antidote challenge: tap to reveal","Your best score","Play the quiz","Beat the clock","Tutorial","Start here: how to play and practise","Ask Aether","AI study helper","Tap again for the next drug","Flashcards","Flip and learn 20 drugs","Vitamins","13 vitamins at a glance","Patient cases","What would you do?"],
+ar:["سمِّ صنف الدواء قبل انتهاء الوقت","تحدي الترياق: اضغط للكشف","أفضل نتيجة لك","ابدأ الاختبار","سابق الوقت","الشرح التعليمي","ابدأ هنا: طريقة اللعب والتدريب (بالإنجليزية)","اسأل Aether","مساعد دراسة بالذكاء الاصطناعي","اضغط مرة أخرى للدواء التالي","البطاقات التعليمية","اقلب وتعلّم 20 دواءً","الفيتامينات","13 فيتاميناً بنظرة","حالات مرضى","ماذا ستفعل؟"],
+tr:["Süre dolmadan ilaç sınıfını bil","Antidot sorusu: görmek için dokun","En iyi puanın","Teste başla","Süreyle yarış","Eğitim","Buradan başla: nasıl oynanır ve alıştırma (İngilizce)","Aether'e sor","Yapay zekâ çalışma yardımcısı","Sıradaki ilaç için tekrar dokun","Bilgi kartları","20 ilacı çevirerek öğren","Vitaminler","Bir bakışta 13 vitamin","Hasta vakaları","Sen ne yapardın?"]};
 const P=[["Warfarin","Vitamin K","فيتامين K","K vitamini"],["Heparin","Protamine","بروتامين","Protamin"],["Paracetamol","Acetylcysteine (NAC)","أسيتيل سيستئين (NAC)","Asetilsistein (NAC)"],["Methotrexate","Leucovorin","ليوكوفورين","Lökovorin"],["Digoxin","DigiFab","DigiFab","DigiFab"],["Morphine","Naloxone","نالوكسون","Nalokson"],["Diazepam","Flumazenil","فلومازينيل","Flumazenil"],["Ferrous sulfate","Deferoxamine","ديفيروكسامين","Deferoksamin"],["Isoniazid","Pyridoxine","بيريدوكسين","Piridoksin"],["Bisoprolol","Glucagon","غلوكاغون","Glukagon"]];
 const $=s=>document.querySelector(s),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let L=get("pr-lang"),n=Math.floor(Math.random()*P.length),shown=false;

@@ -229,6 +229,8 @@ mix([1,2,3,4]).forEach(n=>{const b=document.createElement("button");b.textConten
 $("#f").innerHTML=`<div class="card ex"><b>${t(n===1?"ok":"no")}</b><p>${c[5]}</p><p>${w("src")}: <a href="${SRC[i][1]}" target="_blank" rel="noopener">${SRC[i][0]}</a></p><p class="m">${w("note")}</p></div><button class="go">${t("next")}</button>`;$("#f .go").onclick=()=>cases(i+1,score+(n===1?1:0))};$("#o").append(b)})}
 const start=d=>{if(d&&d.deck){s=d;ask()}else home()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-</script><script src="site.js"></script>
+</script><link rel="stylesheet" href="theme.css">
+<script>{const h={"#cards":"fbtn","#vitamins":"vbtn","#cases":"cbtn"}[location.hash];if(h)document.getElementById(h)?.click()}</script>
+<script src="site.js"></script>
 <script src="aether.js"></script>
 </body></html>

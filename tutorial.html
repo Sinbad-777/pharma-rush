@@ -84,6 +84,7 @@ $("#hint").onclick=()=>{$("#hint").textContent="💡 "+(TIP[d[1]]||"Think about 
 opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{const right=o===d[1];[...$("#o").children].forEach(x=>{x.disabled=true;if(x.textContent===d[1])x.className="ok"});if(!right)b.className="no";$("#hint").remove();
 $("#f").innerHTML=`<div class="card ex"><b>${right?"Correct!":"Not quite."}</b><p>${d[0]} is a ${d[1].toLowerCase().replace(/^(ace|ssri|nsaid|dpp|sglt|h2|5-ht|p2y)/,m=>m.toUpperCase())}.</p><p><b>Remember:</b> ${d[2]}</p></div><button class="go">Next</button>`;$("#f .go").onclick=()=>ask(deck,i+1,score+(right?1:0))};$("#o").append(b)})}
 intro();
-</script><script src="site.js"></script>
+</script><link rel="stylesheet" href="theme.css">
+<script src="site.js"></script>
 <script src="aether.js"></script>
 </body></html>
