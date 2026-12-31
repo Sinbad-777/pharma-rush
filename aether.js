@@ -46,7 +46,7 @@
     const t = T[lang()];
     if (!box) {
       box = document.createElement("div"); box.id = "ae";
-      box.innerHTML = '<header><img src="aether.png" alt=""><b></b><button type="button">✕</button></header><p class="note"></p><div class="log"></div><form><input maxlength="500" autocomplete="off"><button type="submit"></button></form>';
+      box.innerHTML = '<header><img src="aether.png?v=2" alt=""><b></b><button type="button">✕</button></header><p class="note"></p><div class="log"></div><form><input maxlength="500" autocomplete="off"><button type="submit"></button></form>';
       document.body.appendChild(box);
       log = box.querySelector(".log"); input = box.querySelector("input");
       box.querySelector("header button").onclick = () => box.classList.remove("on");
