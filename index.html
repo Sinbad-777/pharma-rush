@@ -37,9 +37,9 @@ button.card{width:100%;flex-direction:column;gap:6px;text-align:center;border-st
 </main>
 <script>
 const T={
-en:["Name the drug class before time runs out","Antidote challenge: tap to reveal","Your best score","Play the game","Quiz, flashcards, drug search, patient cases","Tutorial","Start here: how to play and practise","Ask Aether","AI study helper","Tap again for the next drug"],
-ar:["سمِّ صنف الدواء قبل انتهاء الوقت","تحدي الترياق: اضغط للكشف","أفضل نتيجة لك","ابدأ اللعب","اختبار، بطاقات تعليمية، بحث أدوية، حالات مرضى","الشرح التعليمي","ابدأ هنا: طريقة اللعب والتدريب (بالإنجليزية)","اسأل Aether","مساعد دراسة بالذكاء الاصطناعي","اضغط مرة أخرى للدواء التالي"],
-tr:["Süre dolmadan ilaç sınıfını bil","Antidot sorusu: görmek için dokun","En iyi puanın","Oyuna başla","Test, bilgi kartları, ilaç arama, hasta vakaları","Eğitim","Buradan başla: nasıl oynanır ve alıştırma (İngilizce)","Aether'e sor","Yapay zekâ çalışma yardımcısı","Sıradaki ilaç için tekrar dokun"]};
+en:["Name the drug class before time runs out","Antidote challenge: tap to reveal","Your best score","Play the game","Quiz, flashcards, patient cases","Tutorial","Start here: how to play and practise","Ask Aether","AI study helper","Tap again for the next drug"],
+ar:["سمِّ صنف الدواء قبل انتهاء الوقت","تحدي الترياق: اضغط للكشف","أفضل نتيجة لك","ابدأ اللعب","اختبار، بطاقات تعليمية، حالات مرضى","الشرح التعليمي","ابدأ هنا: طريقة اللعب والتدريب (بالإنجليزية)","اسأل Aether","مساعد دراسة بالذكاء الاصطناعي","اضغط مرة أخرى للدواء التالي"],
+tr:["Süre dolmadan ilaç sınıfını bil","Antidot sorusu: görmek için dokun","En iyi puanın","Oyuna başla","Test, bilgi kartları, hasta vakaları","Eğitim","Buradan başla: nasıl oynanır ve alıştırma (İngilizce)","Aether'e sor","Yapay zekâ çalışma yardımcısı","Sıradaki ilaç için tekrar dokun"]};
 const P=[["Warfarin","Vitamin K","فيتامين K","K vitamini"],["Heparin","Protamine","بروتامين","Protamin"],["Paracetamol","Acetylcysteine (NAC)","أسيتيل سيستئين (NAC)","Asetilsistein (NAC)"],["Methotrexate","Leucovorin","ليوكوفورين","Lökovorin"],["Digoxin","DigiFab","DigiFab","DigiFab"],["Morphine","Naloxone","نالوكسون","Nalokson"],["Diazepam","Flumazenil","فلومازينيل","Flumazenil"],["Ferrous sulfate","Deferoxamine","ديفيروكسامين","Deferoksamin"],["Isoniazid","Pyridoxine","بيريدوكسين","Piridoksin"],["Bisoprolol","Glucagon","غلوكاغون","Glukagon"]];
 const $=s=>document.querySelector(s),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let L=get("pr-lang"),n=Math.floor(Math.random()*P.length),shown=false;
