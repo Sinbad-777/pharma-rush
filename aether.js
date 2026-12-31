@@ -62,6 +62,14 @@
     box.classList.add("on");
   }
 
+  // Floating button in the bottom right corner of every page.
+  const fab = document.createElement("a");
+  fab.href = "#"; fab.setAttribute("data-aether", ""); fab.setAttribute("aria-label", "Ask Aether");
+  fab.style.cssText = "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;width:60px;height:60px;border-radius:50%;box-shadow:0 8px 22px #000a";
+  fab.innerHTML = '<img src="aether.png?v=2" alt="" width="60" height="60">';
+  document.body.appendChild(fab);
+  document.body.style.paddingBottom = "80px";
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-aether]");
     if (a) { e.preventDefault(); open(a.getAttribute("data-aether")); }
