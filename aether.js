@@ -21,6 +21,9 @@
 
   const add = (text, me) => { const d = document.createElement("div"); d.className = "msg" + (me ? " me" : ""); d.dir = "auto"; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
 
+  // Show plain text: drop Markdown stars, divider lines and heading marks.
+  const clean = (s) => s.replace(/^\s*(\*\s*){3,}$/gm, "").replace(/^(\s*)\*\s+/gm, "$1• ").replace(/\*/g, "").replace(/^#{1,6}\s+/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+
   async function send(e) {
     e.preventDefault();
     const text = input.value.trim(), t = T[lang()];
@@ -32,7 +35,7 @@
       const r = await fetch(URL_, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-6) }) });
       const data = await r.json();
       if (!data.answer) throw new Error(data.error);
-      wait.textContent = data.answer; history.push({ role: "assistant", content: data.answer });
+      wait.textContent = clean(data.answer); history.push({ role: "assistant", content: data.answer });
     } catch (err) {
       wait.textContent = t[5]; history.pop();
     }
