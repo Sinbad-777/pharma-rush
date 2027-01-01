@@ -14,7 +14,7 @@ export default {
     };
     const reply = (body, status = 200) => Response.json(body, { status, headers });
     if (request.method === "OPTIONS") return new Response(null, { headers });
-    if (request.method !== "POST") return new Response("Aether is running.");
+    if (request.method !== "POST") return new Response(`Aether is running. v3 | Cloudflare AI: ${env.AI ? "connected" : "not connected"} | Backup key: ${env.OPENROUTER_KEY ? "found" : "missing"}`);
     if (request.headers.get("Origin") !== SITE) return reply({ error: "Not allowed" }, 403);
     let history;
     try {
@@ -38,6 +38,7 @@ export default {
     } catch (e) {}
 
     // Backup: OpenRouter free models, used only when Cloudflare gives no answer.
+    let why = "no backup key";
     if (env.OPENROUTER_KEY) {
       try {
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -45,10 +46,14 @@ export default {
           headers: { Authorization: "Bearer " + env.OPENROUTER_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ model: "openrouter/free", messages: chat, max_tokens: 1500 }),
         });
-        const answer = (await res.json()).choices?.[0]?.message?.content;
+        const data = await res.json();
+        const answer = data.choices?.[0]?.message?.content;
         if (answer) return reply({ answer });
-      } catch (e) {}
+        why = `backup error ${res.status}: ${String(data.error?.message || "empty answer").slice(0, 160)}`;
+      } catch (e) {
+        why = "backup unreachable";
+      }
     }
-    return reply({ error: "Aether is unavailable right now. The daily limit may be used up." }, 503);
+    return reply({ error: "Aether is unavailable right now. The daily limit may be used up.", detail: why }, 503);
   },
 };

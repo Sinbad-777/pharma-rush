@@ -34,10 +34,10 @@
     try {
       const r = await fetch(URL_, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-6) }) });
       const data = await r.json();
-      if (!data.answer) throw new Error(data.error);
+      if (!data.answer) throw new Error(data.detail || data.error);
       wait.textContent = clean(data.answer); history.push({ role: "assistant", content: data.answer });
     } catch (err) {
-      wait.textContent = t[5]; history.pop();
+      wait.textContent = t[5] + (err.message ? " (" + err.message + ")" : ""); history.pop();
     }
     busy = false; log.scrollTop = log.scrollHeight;
   }
