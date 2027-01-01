@@ -1,0 +1,20 @@
+body{margin:0;color:#eef6f4;font:16px/1.5 system-ui,sans-serif;text-align:start}
+main{max-width:440px;margin:auto;padding:0 14px 100px}
+h1{font-size:32px;margin:18px 0 8px;text-align:center}
+h2{font-size:21px;margin:0 0 6px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #ffffff26;background:#ffffff0d;padding:10px 14px}
+.card{padding:14px;margin:10px 0}
+.opt{display:block;width:100%;margin:8px 0;text-align:start}
+.opt.good{background:#1f7a54;border-color:#5ff0b0}.opt.bad{background:#7a2b2b;border-color:#ff9b9b}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.row button{flex:0 0 auto;border-radius:99px!important;font-size:14px;padding:7px 13px}
+button[aria-pressed=true]{background:#2dd4bf;color:#022;border-color:#2dd4bf;font-weight:700}
+.wide{display:block;width:100%;margin:8px 0}
+.mute{color:#9ab3af;font-size:13px}
+.tile{display:flex;gap:14px;align-items:center;width:100%;margin:10px 0;padding:18px;text-align:start;animation:in .4s both}
+.tile span{font-size:40px;animation:bob 3s ease-in-out infinite}
+.big{font-size:54px;text-align:center;animation:bob 3s ease-in-out infinite}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}

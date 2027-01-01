@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy Lab · Pharma Rush</title>
+<link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="theme.css"><style>
+.top{display:flex;gap:12px;align-items:center}
+.ring{width:88px;height:88px;flex:0 0 88px}.ring text{fill:#eef6f4;font-size:22px;font-weight:700;text-anchor:middle}
+.ring .bar{fill:none;stroke:#2dd4bf;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.bodybox{background:radial-gradient(60% 55% at 50% 45%,#1d5a5566,#0000);border:1px solid #ffffff1f;border-radius:18px;padding:6px}
+#body{display:block;width:100%;max-height:430px}
+.org{cursor:pointer;opacity:.5;transition:opacity .3s,filter .3s;transform-box:fill-box;transform-origin:center}
+.org.on{opacity:1;filter:drop-shadow(0 0 7px #5ff5e0)}
+.org.on#o-heart{animation:beat 1.1s infinite}
+.org.on#o-lungs{animation:breathe 4s ease-in-out infinite}
+.org.on:not(#o-heart):not(#o-lungs){animation:glow 2s ease-in-out infinite}
+@keyframes beat{14%{transform:scale(1.18)}28%{transform:scale(1)}42%{transform:scale(1.1)}60%{transform:scale(1)}}
+@keyframes breathe{50%{transform:scale(1.07)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px #5ff5e0)}}
+.badge{font-size:12px;border-radius:99px;padding:2px 10px;border:1px solid currentColor}
+</style></head><body>
+<main id="app"></main>
+<script src="lab.js"></script>
+<script>
+const UI={title:["Anatomy Lab","مختبر التشريح","Anatomi Laboratuvarı"],goal:["Daily study goal","هدف الدراسة اليومي","Günlük çalışma hedefi"],goalSub:["Read 3 organs today","اقرأ 3 أعضاء اليوم","Bugün 3 organ oku"],done:["Goal reached! 🎉","تحقق الهدف! 🎉","Hedef tamam! 🎉"],chapter:["Chapter","الفصل","Bölüm"],system:["The system","الجهاز","Sistem"],mark:["✓ Mark as read","✓ تمت القراءة","✓ Okudum"],marked:["✓ Read","✓ مقروء","✓ Okundu"],quiz:["Check yourself","اختبر نفسك","Kendini sına"],explain:["📋 Explain clinically","📋 اشرح سريرياً","📋 Klinik açıkla"],quizme:["🧠 Quiz me","🧠 اختبرني","🧠 Beni sına"],next:["Next ›","التالي ›","Sonraki ›"],tap:["Tap an organ on the body or pick a chapter","اضغط على عضو في الجسم أو اختر فصلاً","Vücutta bir organa dokun veya bölüm seç"],note:["Simplified drawing for study. Check doses and warnings in the BNF.","رسم مبسط للدراسة. راجع الجرعات والتحذيرات في BNF.","Ders için basitleştirilmiş çizim. Doz ve uyarıları BNF'den kontrol et."]};
+const LEVELS=[[["Low","سهل","Kolay"],"#6cb6ff"],[["Medium","متوسط","Orta"],"#ffb054"],[["Hard","صعب","Zor"],"#ff6b6b"]];
+// o: id, name, [Low, Medium, Hard] notes, [Low, Medium, Hard] questions as [question, right, wrong, wrong]
+const o=(id,name,info,q)=>({id,name,info,q});
+const S=[
+{name:["Cardiovascular system","الجهاز القلبي الوعائي","Dolaşım sistemi"],about:["The heart pumps blood through vessels, carrying oxygen, nutrients and drugs around the body.","يضخ القلب الدم عبر الأوعية ناقلاً الأكسجين والمغذيات والأدوية في الجسم.","Kalp kanı damarlara pompalar; oksijen, besin ve ilaçları vücuda taşır."],organs:[
+o("heart",["Heart","القلب","Kalp"],[
+["Four chambers: two atria receive blood, two ventricles pump it out. The SA node sets the rhythm.","أربع حجرات: أذينان يستقبلان الدم وبطينان يضخانه. العقدة الجيبية تحدد النظم.","Dört boşluk: iki kulakçık kanı alır, iki karıncık pompalar. Ritmi SA düğümü belirler."],
+["Beta-blockers (bisoprolol) slow the rate. ACE inhibitors and SGLT2 inhibitors help heart failure. Digoxin strengthens contraction.","حاصرات بيتا (بيسوبرولول) تبطئ النبض. مثبطات ACE وSGLT2 تفيد في قصور القلب. الديجوكسين يقوي الانقباض.","Beta blokerler (bisoprolol) hızı yavaşlatır. ACE ve SGLT2 inhibitörleri kalp yetmezliğinde yararlı. Digoksin kasılmayı güçlendirir."],
+["Digoxin has a narrow therapeutic range; low potassium raises toxicity. Watch QT prolongation with amiodarone or macrolides.","الديجوكسين ذو مدى علاجي ضيق، ونقص البوتاسيوم يزيد سميته. انتبه لتطاول QT مع الأميودارون أو الماكروليدات.","Digoksinin terapötik aralığı dardır; düşük potasyum toksisiteyi artırır. Amiodaron ve makrolidlerde QT uzamasına dikkat."]],
+[[["Which part sets the heart rhythm?","أي جزء يحدد نظم القلب؟","Kalp ritmini hangi bölüm belirler?"],"SA node","AV valve","Aorta"],
+[["Which drug slows heart rate?","أي دواء يبطئ النبض؟","Hangi ilaç kalp hızını yavaşlatır?"],"Bisoprolol","Salbutamol","Atropine"],
+[["What raises digoxin toxicity risk?","ما الذي يزيد خطر سمية الديجوكسين؟","Digoksin toksisitesini ne artırır?"],["Low potassium","نقص البوتاسيوم","Düşük potasyum"],["High potassium diet","غذاء غني بالبوتاسيوم","Potasyumlu beslenme"],["Vitamin C","فيتامين C","C vitamini"]]]),
+o("vessels",["Blood vessels","الأوعية الدموية","Damarlar"],[
+["Arteries carry blood away from the heart, veins bring it back, capillaries do the exchange.","الشرايين تنقل الدم من القلب، والأوردة تعيده، والشعيرات للتبادل.","Atardamarlar kanı kalpten götürür, toplardamarlar getirir, kılcallar alışveriş yapar."],
+["For blood pressure: ACE inhibitors (ramipril), ARBs (losartan), calcium channel blockers (amlodipine), thiazides.","للضغط: مثبطات ACE (راميبريل) وARB (لوسارتان) وحاصرات الكالسيوم (أملوديبين) والثيازيدات.","Tansiyonda: ACE inhibitörleri (ramipril), ARB (losartan), kalsiyum kanal blokerleri (amlodipin), tiyazidler."],
+["ACE inhibitors: dry cough, angioedema, high potassium; never in pregnancy; do not combine with an ARB.","مثبطات ACE: سعال جاف ووذمة وعائية وارتفاع البوتاسيوم؛ ممنوعة في الحمل ولا تُدمج مع ARB.","ACE inhibitörleri: kuru öksürük, anjiyoödem, yüksek potasyum; gebelikte kullanılmaz; ARB ile birleştirilmez."]],
+[[["Which vessels carry blood back to the heart?","أي أوعية تعيد الدم إلى القلب؟","Kanı kalbe hangi damarlar getirir?"],["Veins","الأوردة","Toplardamarlar"],["Arteries","الشرايين","Atardamarlar"],["Capillaries","الشعيرات","Kılcallar"]],
+[["Which is a calcium channel blocker?","أيها حاصر قنوات الكالسيوم؟","Hangisi kalsiyum kanal blokeri?"],"Amlodipine","Losartan","Ramipril"],
+[["Typical ACE inhibitor side effect?","أثر جانبي نموذجي لمثبطات ACE؟","ACE inhibitörünün tipik yan etkisi?"],["Dry cough","سعال جاف","Kuru öksürük"],["Low potassium","نقص البوتاسيوم","Düşük potasyum"],["Gum growth","تضخم اللثة","Diş eti büyümesi"]]])]},
+{name:["Respiratory system","الجهاز التنفسي","Solunum sistemi"],about:["Air travels through the airways to the lungs, where oxygen enters the blood and carbon dioxide leaves.","يمر الهواء عبر المسالك إلى الرئتين حيث يدخل الأكسجين الدم ويخرج ثاني أكسيد الكربون.","Hava yollardan akciğere gider; oksijen kana geçer, karbondioksit atılır."],organs:[
+o("lungs",["Lungs","الرئتان","Akciğerler"],[
+["Tiny air sacs called alveoli exchange oxygen and carbon dioxide.","أكياس هوائية دقيقة تسمى الأسناخ تتبادل الأكسجين وثاني أكسيد الكربون.","Alveol denen küçük hava keseleri oksijen ve karbondioksit alışverişi yapar."],
+["Salbutamol relieves bronchospasm; inhaled corticosteroids control asthma inflammation; tiotropium is used in COPD.","السالبوتامول يفتح القصبات؛ الكورتيكوستيرويدات المستنشقة تضبط التهاب الربو؛ التيوتروبيوم للانسداد الرئوي المزمن.","Salbutamol bronşu açar; inhale kortikosteroidler astım iltihabını kontrol eder; tiotropium KOAH'ta kullanılır."],
+["Never use a LABA alone in asthma. Rinse the mouth after inhaled steroids. Beta-blockers can trigger bronchospasm.","لا يُستعمل LABA وحده في الربو. يُغسل الفم بعد الستيرويد المستنشق. حاصرات بيتا قد تسبب تشنج القصبات.","Astımda LABA tek başına kullanılmaz. İnhale steroidden sonra ağız çalkalanır. Beta blokerler bronkospazm yapabilir."]],
+[[["Where does gas exchange happen?","أين يحدث تبادل الغازات؟","Gaz alışverişi nerede olur?"],["Alveoli","الأسناخ","Alveoller"],["Trachea","الرغامى","Soluk borusu"],["Larynx","الحنجرة","Gırtlak"]],
+[["Reliever inhaler in asthma?","بخاخ الإسعاف في الربو؟","Astımda rahatlatıcı inhaler?"],"Salbutamol","Tiotropium","Montelukast"],
+[["Why rinse after an inhaled steroid?","لماذا نغسل الفم بعد الستيرويد المستنشق؟","İnhale steroidden sonra neden ağız çalkalanır?"],["To prevent oral thrush","للوقاية من القلاع الفموي","Ağız pamukçuğunu önlemek"],["To raise absorption","لزيادة الامتصاص","Emilimi artırmak"],["To stop cough for good","لإيقاف السعال نهائياً","Öksürüğü kalıcı kesmek"]]])]},
+{name:["Nervous system","الجهاز العصبي","Sinir sistemi"],about:["The brain, spinal cord and nerves send signals using neurotransmitters.","يرسل الدماغ والحبل الشوكي والأعصاب الإشارات عبر النواقل العصبية.","Beyin, omurilik ve sinirler nörotransmitterlerle sinyal iletir."],organs:[
+o("brain",["Brain","الدماغ","Beyin"],[
+["Controls thought, movement and vital functions. The blood–brain barrier limits which drugs get in.","يتحكم بالتفكير والحركة والوظائف الحيوية. الحاجز الدموي الدماغي يحدد الأدوية التي تدخل.","Düşünce, hareket ve yaşamsal işlevleri yönetir. Kan-beyin bariyeri hangi ilacın geçeceğini sınırlar."],
+["SSRIs (sertraline) raise serotonin; levodopa treats Parkinson's; levetiracetam treats epilepsy.","مثبطات SSRI (سيرترالين) ترفع السيروتونين؛ الليفودوبا لباركنسون؛ ليفيتيراسيتام للصرع.","SSRI'lar (sertralin) serotonini artırır; levodopa Parkinson'da; levetirasetam epilepside."],
+["Serotonin syndrome with serotonergic combinations. Valproate must be avoided in pregnancy. Lithium needs level monitoring.","متلازمة السيروتونين عند جمع أدوية سيروتونينية. يُتجنب الفالبروات في الحمل. الليثيوم يحتاج مراقبة مستواه.","Serotonerjik kombinasyonlarda serotonin sendromu. Valproattan gebelikte kaçınılır. Lityum düzey takibi ister."]],
+[[["What limits drug entry to the brain?","ما الذي يحد دخول الأدوية للدماغ؟","İlacın beyne girişini ne sınırlar?"],["Blood–brain barrier","الحاجز الدموي الدماغي","Kan-beyin bariyeri"],["Pylorus","البواب","Pilor"],["Nephron","النفرون","Nefron"]],
+[["Which treats Parkinson's disease?","أيها يعالج باركنسون؟","Parkinson'u hangisi tedavi eder?"],"Levodopa","Sertraline","Haloperidol"],
+[["Which needs blood level monitoring?","أيها يحتاج مراقبة مستواه بالدم؟","Hangisi kan düzeyi takibi ister?"],"Lithium","Sertraline","Cetirizine"]])]},
+{name:["Digestive system","الجهاز الهضمي","Sindirim sistemi"],about:["Food and oral drugs are broken down and absorbed, then pass through the liver first.","يُهضم الطعام والأدوية الفموية وتُمتص ثم تمر بالكبد أولاً.","Besin ve ağızdan ilaçlar parçalanıp emilir, önce karaciğerden geçer."],organs:[
+o("stomach",["Stomach","المعدة","Mide"],[
+["Uses acid and pepsin to start digesting protein.","تستعمل الحمض والببسين لبدء هضم البروتين.","Asit ve pepsinle protein sindirimini başlatır."],
+["PPIs (omeprazole) block acid pumps; H2 blockers (famotidine) reduce acid; antacids neutralise it.","مثبطات مضخة البروتون (أوميبرازول) توقف المضخات؛ حاصرات H2 (فاموتيدين) تقلل الحمض؛ مضادات الحموضة تعادله.","PPI (omeprazol) asit pompasını durdurur; H2 blokerler (famotidin) asidi azaltır; antiasitler nötrler."],
+["NSAIDs can cause ulcers. Long-term PPIs: low magnesium and B12, fracture and C. difficile risk.","مضادات الالتهاب قد تسبب القرحة. الاستعمال الطويل لـPPI: نقص المغنيسيوم وB12 وخطر الكسور والمطثية العسيرة.","NSAID'ler ülser yapabilir. Uzun süreli PPI: düşük magnezyum ve B12, kırık ve C. difficile riski."]],
+[[["What does the stomach start digesting?","ما الذي تبدأ المعدة بهضمه؟","Mide neyin sindirimini başlatır?"],["Protein","البروتين","Protein"],["Fibre","الألياف","Lif"],["DNA only","الحمض النووي فقط","Yalnız DNA"]],
+[["Which is a proton pump inhibitor?","أيها مثبط لمضخة البروتون؟","Hangisi proton pompası inhibitörü?"],"Omeprazole","Famotidine","Ondansetron"],
+[["A risk of long-term PPI use?","خطر الاستعمال الطويل لـPPI؟","Uzun süreli PPI riski?"],["Low magnesium","نقص المغنيسيوم","Düşük magnezyum"],["High B12","ارتفاع B12","Yüksek B12"],["Hair growth","نمو الشعر","Kıllanma"]]]),
+o("liver",["Liver","الكبد","Karaciğer"],[
+["The main site of drug metabolism; also makes clotting factors and bile.","المكان الرئيسي لاستقلاب الأدوية؛ ويصنع عوامل التخثر والصفراء.","İlaç metabolizmasının ana yeri; pıhtılaşma faktörleri ve safra da üretir."],
+["CYP450 enzymes: inducers (rifampicin) lower drug levels, inhibitors (clarithromycin) raise them.","إنزيمات CYP450: المحرضات (ريفامبيسين) تخفض مستوى الأدوية، والمثبطات (كلاريثرومايسين) ترفعه.","CYP450 enzimleri: indükleyiciler (rifampisin) düzeyi düşürür, inhibitörler (klaritromisin) yükseltir."],
+["Paracetamol overdose forms NAPQI, which depletes glutathione; acetylcysteine is the antidote.","الجرعة الزائدة من الباراسيتامول تنتج NAPQI الذي يستنزف الغلوتاثيون؛ وترياقها أسيتيل سيستئين.","Parasetamol doz aşımı NAPQI oluşturur, glutatyonu tüketir; antidot asetilsistein."]],
+[[["Main organ of drug metabolism?","العضو الرئيسي لاستقلاب الأدوية؟","İlaç metabolizmasının ana organı?"],["Liver","الكبد","Karaciğer"],["Spleen","الطحال","Dalak"],["Bladder","المثانة","Mesane"]],
+[["Which is an enzyme inducer?","أيها محرض للإنزيمات؟","Hangisi enzim indükleyicisi?"],"Rifampicin","Clarithromycin","Fluconazole"],
+[["Toxic paracetamol metabolite?","المستقلب السام للباراسيتامول؟","Parasetamolün toksik metaboliti?"],"NAPQI","Glutathione","Acetylcysteine"]]),
+o("pancreas",["Pancreas","البنكرياس","Pankreas"],[
+["Makes digestive enzymes, insulin and glucagon.","يصنع الإنزيمات الهاضمة والإنسولين والغلوكاغون.","Sindirim enzimleri, insülin ve glukagon üretir."],
+["Sulfonylureas (gliclazide) push insulin release; GLP-1 agonists boost it when glucose is high; insulin replaces it.","السلفونيل يوريا (غليكلازيد) تحفز إفراز الإنسولين؛ ناهضات GLP-1 تعززه عند ارتفاع السكر؛ والإنسولين يعوضه.","Sülfonilüreler (gliklazid) insülin salgılatır; GLP-1 agonistleri glukoz yüksekken artırır; insülin yerine koyar."],
+["Insulin is a high-alert drug: write 'units' in full. Sulfonylureas cause hypoglycaemia. Stop GLP-1 drugs if pancreatitis is suspected.","الإنسولين دواء عالي الخطورة: تُكتب كلمة units كاملة. السلفونيل يوريا تسبب نقص السكر. أوقف أدوية GLP-1 عند الشك بالتهاب البنكرياس.","İnsülin yüksek riskli ilaçtır: 'ünite' açık yazılır. Sülfonilüreler hipoglisemi yapar. Pankreatit şüphesinde GLP-1 kesilir."]],
+[[["Which hormone lowers blood glucose?","أي هرمون يخفض سكر الدم؟","Hangi hormon kan şekerini düşürür?"],["Insulin","الإنسولين","İnsülin"],["Glucagon","الغلوكاغون","Glukagon"],["Adrenaline","الأدرينالين","Adrenalin"]],
+[["Which is a sulfonylurea?","أيها من السلفونيل يوريا؟","Hangisi sülfonilüre?"],"Gliclazide","Metformin","Sitagliptin"],
+[["Main risk of gliclazide?","الخطر الرئيسي للغليكلازيد؟","Gliklazidin ana riski?"],["Hypoglycaemia","نقص سكر الدم","Hipoglisemi"],["Dry cough","سعال جاف","Kuru öksürük"],["Bronchospasm","تشنج القصبات","Bronkospazm"]]]),
+o("gut",["Intestines","الأمعاء","Bağırsaklar"],[
+["The small intestine absorbs most drugs and nutrients; the large intestine absorbs water.","الأمعاء الدقيقة تمتص معظم الأدوية والمغذيات؛ والغليظة تمتص الماء.","İnce bağırsak çoğu ilaç ve besini emer; kalın bağırsak suyu emer."],
+["Lactulose and macrogol treat constipation; loperamide treats diarrhoea.","اللاكتولوز والماكروغول للإمساك؛ اللوبيراميد للإسهال.","Laktuloz ve makrogol kabızlıkta; loperamid ishalde."],
+["Avoid loperamide with bloody diarrhoea or suspected C. difficile. Opioids need a laxative plan.","يُتجنب اللوبيراميد مع الإسهال الدموي أو الشك بالمطثية. المسكنات الأفيونية تحتاج خطة ملينات.","Kanlı ishal veya C. difficile şüphesinde loperamidden kaçın. Opioidle laksatif planlanır."]],
+[[["Where are most drugs absorbed?","أين تُمتص معظم الأدوية؟","İlaçların çoğu nerede emilir?"],["Small intestine","الأمعاء الدقيقة","İnce bağırsak"],["Mouth","الفم","Ağız"],["Large intestine","الأمعاء الغليظة","Kalın bağırsak"]],
+[["Which treats diarrhoea?","أيها يعالج الإسهال؟","İshali hangisi tedavi eder?"],"Loperamide","Lactulose","Senna"],
+[["When to avoid loperamide?","متى يُتجنب اللوبيراميد؟","Loperamidden ne zaman kaçınılır?"],["Bloody diarrhoea","إسهال دموي","Kanlı ishal"],["Travel","السفر","Yolculuk"],["Headache","صداع","Baş ağrısı"]]])]},
+{name:["Urinary system","الجهاز البولي","Boşaltım sistemi"],about:["The kidneys filter blood and make urine; the bladder stores it. Many drugs leave this way.","ترشح الكليتان الدم وتصنعان البول وتخزنه المثانة. كثير من الأدوية يطرح هكذا.","Böbrekler kanı süzüp idrar yapar, mesane depolar. Birçok ilaç bu yolla atılır."],organs:[
+o("kidneys",["Kidneys","الكليتان","Böbrekler"],[
+["Filter blood through about a million nephrons each; balance water and salts.","ترشح كل كلية الدم بنحو مليون نفرون؛ وتوازن الماء والأملاح.","Her biri yaklaşık bir milyon nefronla kanı süzer; su ve tuz dengesini sağlar."],
+["Loop diuretics (furosemide) act on the loop of Henle; thiazides on the distal tubule; spironolactone saves potassium.","مدرات العروة (فوروسيميد) على عروة هنلي؛ الثيازيدات على الأنبوب البعيد؛ سبيرونولاكتون يحفظ البوتاسيوم.","Kıvrım diüretikleri (furosemid) Henle kulpuna, tiyazidler distal tübüle etki eder; spironolakton potasyum tutar."],
+["Adjust doses in kidney impairment. NSAID + ACE inhibitor + diuretic can cause acute kidney injury. Hold metformin when function is very low.","تُعدل الجرعات بالقصور الكلوي. الثلاثي NSAID + مثبط ACE + مدر قد يسبب أذية كلوية حادة. يوقف الميتفورمين عند ضعف الوظيفة الشديد.","Böbrek yetmezliğinde doz ayarlanır. NSAID + ACE inhibitörü + diüretik akut böbrek hasarı yapabilir. Fonksiyon çok düşükse metformin kesilir."]],
+[[["Functional unit of the kidney?","الوحدة الوظيفية للكلية؟","Böbreğin işlevsel birimi?"],["Nephron","النفرون","Nefron"],["Neuron","العصبون","Nöron"],["Alveolus","السنخ","Alveol"]],
+[["Potassium-sparing diuretic?","المدر الحافظ للبوتاسيوم؟","Potasyum tutucu diüretik?"],"Spironolactone","Furosemide","Bendroflumethiazide"],
+[["Which trio harms the kidneys?","أي ثلاثي يؤذي الكلى؟","Hangi üçlü böbreğe zarar verir?"],["NSAID + ACE inhibitor + diuretic","NSAID + مثبط ACE + مدر","NSAID + ACE inhibitörü + diüretik"],["PPI + statin + aspirin","PPI + ستاتين + أسبرين","PPI + statin + aspirin"],["Iron + zinc + vitamin C","حديد + زنك + فيتامين C","Demir + çinko + C vitamini"]]]),
+o("bladder",["Bladder","المثانة","Mesane"],[
+["A muscular bag that stores urine until you empty it.","كيس عضلي يخزن البول حتى تفريغه.","İdrarı boşaltılana kadar depolayan kaslı kese."],
+["Oxybutynin calms an overactive bladder; nitrofurantoin treats lower urinary infection.","أوكسيبوتينين يهدئ المثانة المفرطة النشاط؛ نتروفورانتوين لالتهاب المسالك السفلية.","Oksibutinin aşırı aktif mesaneyi yatıştırır; nitrofurantoin alt idrar yolu enfeksiyonunda."],
+["Antimuscarinics can cause confusion in older people and urinary retention. Nitrofurantoin fails when kidney function is low.","مضادات المسكارين قد تسبب تخليطاً للمسنين واحتباس البول. النتروفورانتوين لا ينفع مع ضعف الكلى.","Antimuskarinikler yaşlıda konfüzyon ve idrar retansiyonu yapabilir. Böbrek fonksiyonu düşükse nitrofurantoin etkisizdir."]],
+[[["What does the bladder do?","ماذا تفعل المثانة؟","Mesane ne yapar?"],["Stores urine","تخزن البول","İdrar depolar"],["Filters blood","ترشح الدم","Kan süzer"],["Makes bile","تصنع الصفراء","Safra üretir"]],
+[["Used for overactive bladder?","يستعمل للمثانة المفرطة النشاط؟","Aşırı aktif mesanede ne kullanılır?"],"Oxybutynin","Furosemide","Tamsulosin"],
+[["A risk of oxybutynin in the elderly?","خطر الأوكسيبوتينين للمسنين؟","Yaşlıda oksibutinin riski?"],["Confusion","التخليط الذهني","Konfüzyon"],["Diarrhoea","الإسهال","İshal"],["Drooling","سيلان اللعاب","Salya artışı"]]])]},
+{name:["Endocrine system","جهاز الغدد الصم","Endokrin sistem"],about:["Glands release hormones into the blood to control metabolism, stress and growth.","تطلق الغدد الهرمونات في الدم للتحكم بالاستقلاب والشدة والنمو.","Bezler metabolizma, stres ve büyümeyi yöneten hormonları kana salar."],organs:[
+o("thyroid",["Thyroid","الغدة الدرقية","Tiroit"],[
+["A gland in the neck that sets the speed of metabolism.","غدة في الرقبة تحدد سرعة الاستقلاب.","Boyunda, metabolizma hızını ayarlayan bez."],
+["Levothyroxine treats underactive thyroid; carbimazole treats overactive thyroid.","ليفوثيروكسين لقصور الغدة؛ كاربيمازول لفرط نشاطها.","Levotiroksin hipotiroidide; karbimazol hipertiroidide."],
+["Levothyroxine: empty stomach, apart from calcium and iron. Carbimazole: sore throat needs an urgent blood count.","ليفوثيروكسين: على معدة فارغة وبعيداً عن الكالسيوم والحديد. كاربيمازول: التهاب الحلق يستدعي تحليل دم عاجلاً.","Levotiroksin: aç karnına, kalsiyum ve demirden ayrı. Karbimazol: boğaz ağrısında acil kan sayımı."]],
+[[["Where is the thyroid?","أين الغدة الدرقية؟","Tiroit nerededir?"],["Neck","الرقبة","Boyun"],["Abdomen","البطن","Karın"],["Pelvis","الحوض","Leğen"]],
+[["Treats underactive thyroid?","يعالج قصور الدرقية؟","Hipotiroidiyi ne tedavi eder?"],"Levothyroxine","Carbimazole","Prednisolone"],
+[["Urgent sign on carbimazole?","علامة عاجلة مع الكاربيمازول؟","Karbimazolde acil belirti?"],["Sore throat","التهاب الحلق","Boğaz ağrısı"],["Mild thirst","عطش خفيف","Hafif susuzluk"],["Sneezing","العطاس","Hapşırma"]]]),
+o("adrenals",["Adrenal glands","الغدتان الكظريتان","Böbrek üstü bezleri"],[
+["Sit on top of the kidneys and make cortisol, aldosterone and adrenaline.","فوق الكليتين وتصنع الكورتيزول والألدوستيرون والأدرينالين.","Böbreklerin üstünde; kortizol, aldosteron ve adrenalin üretir."],
+["Prednisolone and hydrocortisone act like cortisol; spironolactone blocks aldosterone.","بريدنيزولون وهيدروكورتيزون يعملان كالكورتيزول؛ سبيرونولاكتون يحصر الألدوستيرون.","Prednizolon ve hidrokortizon kortizol gibi etki eder; spironolakton aldosteronu engeller."],
+["Never stop long-term steroids suddenly: risk of adrenal crisis. Patients carry a steroid card and follow sick-day rules.","لا تُوقف الستيرويدات الطويلة فجأة: خطر أزمة كظرية. يحمل المريض بطاقة ستيرويد ويتبع قواعد أيام المرض.","Uzun süreli steroid aniden kesilmez: adrenal kriz riski. Hasta steroid kartı taşır, hastalık günü kurallarına uyar."]],
+[[["Which hormone do adrenals make?","أي هرمون تصنعه الكظر؟","Böbrek üstü bezi hangi hormonu yapar?"],["Cortisol","الكورتيزول","Kortizol"],["Insulin","الإنسولين","İnsülin"],["Thyroxine","الثيروكسين","Tiroksin"]],
+[["Which blocks aldosterone?","أيها يحصر الألدوستيرون؟","Aldosteronu hangisi engeller?"],"Spironolactone","Hydrocortisone","Adrenaline"],
+[["Danger of stopping steroids suddenly?","خطر إيقاف الستيرويد فجأة؟","Steroidi aniden kesmenin tehlikesi?"],["Adrenal crisis","أزمة كظرية","Adrenal kriz"],["High sodium","ارتفاع الصوديوم","Yüksek sodyum"],["Weight gain","زيادة الوزن","Kilo alma"]]])]}];
+
+// Own simplified drawing. The viewer's left is the body's right.
+const sh=(id,inner)=>`<g class="org" id="o-${id}" data-id="${id}" tabindex="0" role="button">${inner}</g>`;
+const BODY=`<svg id="body" viewBox="0 0 300 430">
+<defs><linearGradient id="sk" x1="0" x2="1"><stop offset="0" stop-color="#16403d"/><stop offset=".5" stop-color="#2a6a63"/><stop offset="1" stop-color="#16403d"/></linearGradient></defs>
+<path d="M150 8c-24 0-36 18-36 40 0 18 8 30 17 36v18c-18 10-55 12-68 30-12 18-14 60-18 96l-14 92c-2 12 14 16 18 4l22-90 14-58 6 70c0 30-14 54-12 90l6 54h130l6-54c2-36-12-60-12-90l6-70 14 58 22 90c4 12 20 8 18-4l-14-92c-4-36-6-78-18-96-13-18-50-20-68-30V84c9-6 17-18 17-36 0-22-12-40-36-40z" fill="url(#sk)" stroke="#9ff5e8" stroke-opacity=".5" stroke-width="1.5"/>
+<g stroke="#dffcf7" stroke-opacity=".16" stroke-width="4" fill="none" stroke-linecap="round"><path d="M150 120v95M145 132q-40-4-56 22M155 132q40-4 56 22M145 150q-38-2-54 24M155 150q38-2 54 24M145 168q-36 0-50 26M155 168q36 0 50 26M145 186q-28 2-40 24M155 186q28 2 40 24"/></g>
+${sh("brain",'<path d="M150 20c-18 0-28 10-27 23-4 8 3 19 14 18 8 7 18 5 26 0 12 2 19-8 15-17 3-14-10-24-28-24z" fill="#e79ab0"/><path d="M150 22v38M132 34q10 4 6 14M168 34q-10 4-6 14M128 50q10-4 16 6M172 50q-10-4-16 6" stroke="#a9546e" stroke-width="2" fill="none"/>')}
+${sh("thyroid",'<path d="M139 92c-8 3-8 17 1 17 5 0 6-6 10-6s5 6 10 6c9 0 9-14 1-17-6-2-6 5-11 5s-5-7-11-5z" fill="#f0a35e"/>')}
+${sh("lungs",'<path d="M139 126c-22-2-40 28-40 58 0 22 12 24 26 14 10-6 18-4 18-18l-1-46q0-8-3-8zM161 126c22-2 40 28 40 58 0 22-12 24-26 14-10-6-18-4-18-18l1-46q0-8 3-8z" fill="#f28c8c"/><path d="M150 108v40l-14 14M150 148l14 14" stroke="#ffd9d9" stroke-width="4" fill="none"/>')}
+${sh("vessels",'<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M154 170c2-30 22-30 18-6l-16 40v70l-26 60-6 60M156 274l24 60 6 60M160 150l30-8 30 40 22 90" stroke="#ff5a5a"/><path d="M144 165v110l-26 58-8 60M144 275l24 58 10 60M140 150l-30-8-30 40-22 90" stroke="#4f8dff"/></g>')}
+${sh("heart",'<path d="M156 201c-26-14-28-40-12-44 8-2 13 4 15 9 5-8 22-9 25 5 3 15-12 24-28 30z" fill="#d7263d" stroke="#ff9aa8" stroke-width="2"/>')}
+${sh("liver",'<path d="M101 216c22-12 60-11 82 0-8 14-24 10-34 20-14 14-40 18-46 6-4-8-4-18-2-26z" fill="#a4523a"/>')}
+${sh("stomach",'<path d="M164 208c4 8 2 14 8 16 14 2 26 10 22 24s-22 22-40 16c-10-4-6-14 2-12 12 2 16-6 10-16-6-12-8-18-2-28z" fill="#e9a37c"/>')}
+${sh("adrenals",'<path d="M112 250l10-14 10 14zM168 250l10-14 10 14z" fill="#ffe066"/>')}
+${sh("kidneys",'<path d="M122 250c-18-2-22 36-4 38 12 0 12-10 8-15-3-4-3-7 1-10 6-5 4-13-5-13zM178 250c18-2 22 36 4 38-12 0-12-10-8-15 3-4 3-7-1-10-6-5-4-13 5-13z" fill="#b8455f"/>')}
+${sh("pancreas",'<path d="M128 272c10-8 20-2 30-6s20-12 28-8-2 12-14 16-22 12-34 8c-8-2-14-4-10-10z" fill="#f5cf6b"/>')}
+${sh("gut",'<path d="M114 366v-64q0-14 14-14h44q14 0 14 14v64" fill="none" stroke="#c9826b" stroke-width="13" stroke-linecap="round"/><path d="M128 306h40q14 0 0 13h-36q-14 0 0 13h36q14 0 0 13h-36q-14 0 0 13h30" fill="none" stroke="#f2b5a0" stroke-width="9" stroke-linecap="round"/>')}
+${sh("bladder",'<path d="M150 372c-16 0-20 12-12 22 4 5 8 8 12 12 4-4 8-7 12-12 8-10 4-22-12-22z" fill="#7fd6e8"/>')}
+</svg>`;
+
+const today=new Date().toLocaleDateString("en-CA");
+const st=load("pr-anat",{read:{},day:today,today:[]});
+if(st.day!==today){st.day=today;st.today=[]}
+let ch=0,org=-1,lv=+load("pr-level",0);
+const C=327;
+$("#app").innerHTML=`<h1>🫀 ${t(UI.title)}</h1>
+<div class="card top"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle class="bar" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" id="pct"></text></svg><div><h2>🎯 ${t(UI.goal)}</h2><div id="goaltext"></div></div></div>
+<div class="row" id="levels"></div><div class="row" id="chapters"></div>
+<div class="bodybox">${BODY}</div><p class="mute">${t(UI.tap)}</p><div class="row" id="organs"></div><div class="card" id="info"></div><p class="mute">${t(UI.note)}</p>`;
+
+function ring(){const n=Math.min(st.today.length,3);$(".bar").style.strokeDashoffset=C*(1-n/3);$("#pct").textContent=n+"/3";$("#goaltext").textContent=t(n>=3?UI.done:UI.goalSub)}
+function chip(box,label,on,click){const b=document.createElement("button");b.type="button";b.innerHTML=label;b.setAttribute("aria-pressed",on);b.onclick=click;$(box).appendChild(b)}
+function draw(){
+ const s=S[ch],x=s.organs[org];
+ ["#levels","#chapters","#organs"].forEach(i=>$(i).innerHTML="");
+ LEVELS.forEach((l,i)=>chip("#levels",`<span style="color:${lv===i?"inherit":l[1]}">▮</span> ${t(l[0])}`,lv===i,()=>{lv=i;save("pr-level",i);draw()}));
+ S.forEach((c,i)=>{const p=Math.round(c.organs.filter(q=>st.read[q.id]).length/c.organs.length*100);chip("#chapters",`${t(UI.chapter)} ${i+1} · ${p}%`,ch===i,()=>{ch=i;org=-1;draw()})});
+ chip("#organs",t(UI.system),org<0,()=>{org=-1;draw()});
+ s.organs.forEach((q,i)=>chip("#organs",(st.read[q.id]?"✓ ":"")+t(q.name),org===i,()=>{org=i;draw()}));
+ const lit=x?[x.id]:s.organs.map(q=>q.id);
+ document.querySelectorAll(".org").forEach(g=>g.classList.toggle("on",lit.includes(g.dataset.id)));
+ const name=x?x.name:s.name;
+ const q=[`Explain ${x?"the "+x.name[0].toLowerCase():"the "+s.name[0].toLowerCase()} clinically for a pharmacy graduate: key drugs and warnings.`,`اشرح لي ${x?x.name[1]:s.name[1]} سريرياً لخريج صيدلة: أهم الأدوية والتحذيرات.`,`${x?x.name[2]:s.name[2]} konusunu bir eczacılık mezununa klinik olarak anlat: önemli ilaçlar ve uyarılar.`];
+ const q2=[`Quiz me on the ${(x?x.name:s.name)[0].toLowerCase()} and its drugs (${LEVELS[lv][0][0]} level). One question at a time.`,`اختبرني عن ${(x?x.name:s.name)[1]} وأدويته (مستوى ${LEVELS[lv][0][1]}). سؤال واحد كل مرة.`,`${(x?x.name:s.name)[2]} ve ilaçları hakkında beni sına (${LEVELS[lv][0][2]} seviye). Her seferde bir soru.`];
+ $("#info").innerHTML=`<div class="mute">${t(UI.chapter)} ${ch+1}: ${t(s.name)}</div><h2>${t(name)} ${x?`<span class="badge" style="color:${LEVELS[lv][1]}">${t(LEVELS[lv][0])}</span>`:""}</h2><p>${t(x?x.info[lv]:s.about)}</p>
+ <div class="row"><button type="button" data-aether="${t(q)}">${t(UI.explain)}</button><button type="button" data-aether="${t(q2)}">${t(UI.quizme)}</button></div>
+ ${x?`<h2>${t(UI.quiz)}</h2><p>${t(x.q[lv][0])}</p><div id="opts"></div><button type="button" class="wide" id="mark" aria-pressed="${!!st.read[x.id]}">${t(st.read[x.id]?UI.marked:UI.mark)}</button>`:""}<button type="button" class="wide" id="next">${t(UI.next)}</button>`;
+ if(x){ask($("#opts"),x.q[lv].slice(1),()=>{});$("#mark").onclick=()=>{st.read[x.id]=1;if(!st.today.includes(x.id))st.today.push(x.id);save("pr-anat",st);ring();draw()}}
+ $("#next").onclick=()=>{if(org<s.organs.length-1)org++;else{ch=(ch+1)%S.length;org=-1}draw();$("#chapters").scrollIntoView({behavior:"smooth"})};
+}
+document.querySelectorAll(".org").forEach(g=>{const go=()=>{S.forEach((s,i)=>s.organs.forEach((q,j)=>{if(q.id===g.dataset.id){ch=i;org=j}}));draw()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter")go()}});
+ring();draw();
+</script>
+<script src="site.js"></script>
+<script src="aether.js"></script>
+</body></html>
