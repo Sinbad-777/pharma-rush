@@ -18,7 +18,7 @@ function ask(box, options, done) {
     b.onclick = () => {
       box.querySelectorAll("button").forEach((x) => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("good"); });
       if (i) b.classList.add("bad");
-      done(i === 0);
+      done(i === 0, o);
     };
     box.appendChild(b);
   });
